@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Midnight Library — Every book holds a secret</title>
+  <meta name="description" content="Enter The Midnight Library between midnight and dawn: open the massive carved doors, step into the moonlit chamber, and explore the revolving 3D library.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Three.js & GSAP ScrollTrigger -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- Modular Library Architecture -->
+  <script defer src="js/stories.js"></script>
+  <script defer src="js/library3d.js"></script>
+  <script defer src="js/reader.js"></script>
+  <script defer src="js/secrets.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="site-nav">
+    <a class="brand" href="#entrance">
+      <span class="brand-mark" aria-hidden="true">✧</span>
+      <span>The Midnight Library</span>
+    </a>
+
+    <nav class="nav-links" id="nav-links" aria-label="Library navigation">
+      <a href="#chamber">Moonlit Chamber</a>
+      <a href="#revolving">Revolving Library</a>
+      <a href="#wings">The Four Wings</a>
+      <a href="#oracle">Find a Story</a>
+      <a href="#vault">Secret Vault</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="nav-pill is-hidden" id="resume-bookmark-pill" type="button">★ Resume Bookmark</button>
+      <a class="nav-pill" id="seals-pill" href="#vault" title="Hidden celestial seals discovered">
+        ✦ Seals <span id="seals-count">0 / 3</span>
+      </a>
+      <button class="icon-btn" id="audio-toggle" type="button" aria-pressed="false" aria-label="Toggle midnight ambience" title="Play midnight ambience">♫</button>
+      <button class="icon-btn mobile-nav-toggle" id="mobile-nav-toggle" type="button" aria-expanded="false" aria-label="Toggle menu">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. THE MIDNIGHT ENTRANCE & MASSIVE CARVED DOORS -->
+    <div class="entrance-track" id="entrance-track">
+      <section class="entrance-section" id="entrance" aria-label="The Midnight Library Entrance">
+        <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+
+        <div class="portal-rig" id="portal-rig">
+          <!-- Doorway Opening: Moonlit Chamber revealed behind the parting doors -->
+          <div class="doorway-aperture">
+            <div class="chamber-peek" id="chamber-peek" aria-hidden="true"></div>
+            <div class="door-frame-3d" aria-hidden="true">
+              <div class="massive-door massive-door--left" id="door-left"></div>
+              <div class="massive-door massive-door--right" id="door-right"></div>
+            </div>
+            <div class="door-seam-glow" id="door-seam-glow" aria-hidden="true"></div>
+          </div>
+
+          <!-- Monumental Stone Archway, Ivy Columns & Hanging Brass Lanterns -->
+          <div class="portal-arch-layer" id="portal-arch-layer" aria-hidden="true"></div>
+        </div>
+
+        <div class="entrance-vignette" aria-hidden="true"></div>
+
+        <div class="hero-copy" id="hero-copy">
+          <span class="eyebrow">Every book holds a secret</span>
+          <h1>The Midnight<br><em>Library</em></h1>
+          <p>Somewhere between midnight and dawn, every forgotten story finds its home.</p>
+          <button class="btn" id="enter-library-btn" type="button">Enter the Library ✧</button>
+        </div>
+
+        <button class="entrance-scroll-cue" id="entrance-scroll-cue" type="button" aria-label="Scroll to open the doors">
+          <span>Scroll slowly to open the doors</span>
+          <span class="cue-arrow" aria-hidden="true">↓</span>
+        </button>
+      </section>
+    </div>
+
+    <!-- 2. THE MOONLIT CHAMBER (Immediately after the doors open) -->
+    <section class="chamber-section" id="chamber">
+      <div class="section-header">
+        <span class="eyebrow">Beyond the Massive Doors</span>
+        <h2>The Moonlit Chamber</h2>
+        <p>As the carved doors part, silver and violet moonbeams pour through the crescent rose window—illuminating a sanctuary of glowing candles, whispering shelves, and stories waiting to be awakened.</p>
+      </div>
+
+      <div class="chamber-showcase">
+        <img src="assets/moonlit-chamber.jpg" alt="The Moonlit Chamber bathed in crescent moonlight streaming through a stained-glass rose window onto candlelit wooden tables and bookshelves">
+        <div class="chamber-moonbeam-overlay" aria-hidden="true"></div>
+        <button class="secret-seal-btn secret-seal--chamber" type="button" data-secret-seal="seal-chamber" data-seal-hint="Found beneath the crescent rose window" aria-label="Inspect hidden crescent rune">☾</button>
+        <div class="chamber-caption">
+          <span class="eyebrow">The Heart of Midnight</span>
+          <h3>Where Moonlight Meets Forgotten Ink</h3>
+          <p>Step past the round reading table into the grand circular rotunda below—each turn of the shelves reveals another wing.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. THE REVOLVING 3D LIBRARY (Scroll-Driven Three.js Rotunda) -->
+    <section class="revolving-track" id="revolving" aria-label="The Revolving Library 3D Experience">
+      <div class="revolving-stage" id="revolving-stage">
+        <canvas id="library-3d-canvas" aria-label="Interactive 3D circular library"></canvas>
+
+        <div class="revolving-topbar">
+          <div>
+            <span class="eyebrow">Scroll to Revolve the Rotunda</span>
+          </div>
+          <div class="wing-tabs" role="tablist" aria-label="Library Wings">
+            <button class="wing-tab is-active" type="button" role="tab" aria-selected="true" data-wing-index="0">☾ Forgotten Wing</button>
+            <button class="wing-tab" type="button" role="tab" aria-selected="false" data-wing-index="1">✧ Moonlit Garden</button>
+            <button class="wing-tab" type="button" role="tab" aria-selected="false" data-wing-index="2">♡ Crimson Room</button>
+            <button class="wing-tab" type="button" role="tab" aria-selected="false" data-wing-index="3">⌁ Timekeeper's Hall</button>
+          </div>
+        </div>
+
+        <div class="wing-hud-card" id="wing-hud-card">
+          <div class="wing-hud-cover-wrap">
+            <img id="wing-hud-cover" src="assets/cover-unwritten-door.png" alt="Featured book cover">
+          </div>
+          <div class="wing-hud-body">
+            <span class="eyebrow" id="wing-hud-badge">☾ The Forgotten Wing · Mystery &amp; Suspense</span>
+            <h3 id="wing-hud-title">The Unwritten Door</h3>
+            <p id="wing-hud-desc">Tall obsidian shelves lean inward under silver dust, whispering the names of books that never meant to be catalogued.</p>
+            <button class="btn btn-sm" id="wing-hud-open-btn" type="button">Open Book ✧</button>
+          </div>
+        </div>
+
+        <div class="revolving-hint-pill">Tip: Click any floating 3D book in the rotunda or scroll smoothly to rotate wings</div>
+        <button class="secret-seal-btn secret-seal--rotunda" type="button" data-secret-seal="seal-rotunda" data-seal-hint="Hidden beside the spiral staircase" aria-label="Inspect hidden starlight rune">✧</button>
+      </div>
+    </section>
+
+    <!-- 3b. DISCOVER THE FOUR WINGS (Curated Hardcover Editions) -->
+    <section class="wings-collection" id="wings">
+      <div class="section-header">
+        <span class="eyebrow">Four Wings · Four Worlds</span>
+        <h2>The Library Editions</h2>
+        <p>Each wing guards an illustrated volume bound in leather, gold leaf, and starlight. Select a tome to open its chapters.</p>
+      </div>
+      <div class="wings-collection-grid" id="wings-collection-grid"></div>
+    </section>
+
+    <!-- 4. FIND A STORY THAT FINDS YOU (Mood Oracle) -->
+    <section class="oracle-section" id="oracle">
+      <div class="section-header">
+        <span class="eyebrow">A Little Magic, Just for You</span>
+        <h2>Find a Story That Finds You</h2>
+        <p>Tell the library what your night calls for, and the shelves will answer with a story meant for this hour.</p>
+      </div>
+
+      <div class="mood-selector" role="group" aria-label="Choose your mood">
+        <button class="mood-btn is-active" type="button" data-mood="Mystery" aria-pressed="true">Mystery</button>
+        <button class="mood-btn" type="button" data-mood="Magic" aria-pressed="false">Magic</button>
+        <button class="mood-btn" type="button" data-mood="Love" aria-pressed="false">Love</button>
+        <button class="mood-btn" type="button" data-mood="Adventure" aria-pressed="false">Adventure</button>
+      </div>
+
+      <div class="oracle-result-card" id="oracle-result-card">
+        <div class="oracle-cover-wrap">
+          <img id="oracle-cover-img" src="assets/cover-unwritten-door.png" alt="Selected book cover">
+        </div>
+        <div class="oracle-copy">
+          <span class="eyebrow" id="oracle-tagline">☾ A mystery for tonight · The Forgotten Wing</span>
+          <h3 id="oracle-title">The Unwritten Door</h3>
+          <p id="oracle-desc">At the end of a corridor that wasn't there yesterday, a narrow mahogany door appears with your name etched in silver.</p>
+          <button class="btn" id="oracle-read-btn" type="button">Read Story ↗</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SECRET DISCOVERIES VAULT -->
+    <section class="vault-section" id="vault">
+      <div class="section-header">
+        <span class="eyebrow">Secret Discoveries</span>
+        <h2>The Thirteenth Hour</h2>
+      </div>
+
+      <div class="vault-card" id="secret-vault-locked">
+        <span class="eyebrow">Vault Sealed</span>
+        <h3>Three Celestial Seals Remain Hidden</h3>
+        <p>Look closely as you explore: one seal rests in the <strong>Moonlit Chamber</strong>, one orbits inside the <strong>Revolving Rotunda</strong>, and one sleeps beside the <strong>Archivist’s signature</strong> below.</p>
+        <p class="eyebrow">Gather all 3 seals to unlock the secret fifth tome</p>
+      </div>
+
+      <div class="vault-card is-hidden" id="secret-vault-unlocked">
+        <div class="vault-unlocked-grid">
+          <img src="assets/cover-secret-codex.png" alt="The Thirteenth Hour secret tome cover">
+          <div>
+            <span class="eyebrow">✦ Secret Vault Unlocked</span>
+            <h3>The Thirteenth Hour</h3>
+            <p>You found all three hidden seals across the Midnight Library. The velvet grimoire now opens for you—complete with a secret choice and hidden ending.</p>
+            <button class="btn" id="secret-read-btn" type="button">Unlock Secret Story ✦</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- INTERACTIVE STORY READER MODAL -->
+  <div class="reader-modal" id="story-reader-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="reader-cover-title">
+    <div class="reader-shell">
+      <button class="reader-close" id="reader-close" type="button" aria-label="Close story reader">✕</button>
+
+      <!-- Cover Presentation Stage -->
+      <div class="reader-cover-stage" id="reader-cover-stage">
+        <img id="reader-cover-img" src="assets/cover-unwritten-door.png" alt="Book cover">
+        <div class="reader-cover-meta">
+          <span class="eyebrow" id="reader-cover-wing">The Forgotten Wing</span>
+          <h2 id="reader-cover-title">The Unwritten Door</h2>
+          <p class="reader-author" id="reader-cover-author">By M. Vance</p>
+          <p class="reader-blurb" id="reader-cover-blurb"></p>
+          <button class="btn" id="reader-open-book-btn" type="button">Turn to Chapter I ✧</button>
+        </div>
+      </div>
+
+      <!-- Reading Pages Stage -->
+      <div class="is-hidden" id="reader-pages-stage">
+        <div class="reader-topbar">
+          <div class="reader-mini-book">
+            <img id="reader-mini-cover" src="assets/cover-unwritten-door.png" alt="">
+            <span id="reader-book-mini-title">The Unwritten Door</span>
+          </div>
+          <button class="btn btn-sm btn-ghost reader-bookmark-btn" id="reader-bookmark-btn" type="button">☆ Bookmark Page</button>
+        </div>
+
+        <div class="reader-progress-bar" aria-hidden="true">
+          <div class="reader-progress-fill" id="reader-progress-fill"></div>
+        </div>
+        <div class="reader-progress-text" id="reader-progress-text">Page 1 of 4 · 25%</div>
+
+        <article class="reader-page-sheet" id="reader-page-sheet">
+          <span class="eyebrow" id="reader-chapter-label">Chapter I</span>
+          <h3 id="reader-chapter-heading">A door that wasn't there</h3>
+          <div class="reader-story-text" id="reader-story-text"></div>
+          <div id="reader-choices"></div>
+        </article>
+
+        <div class="reader-footer-controls">
+          <button class="btn btn-sm btn-ghost" id="reader-prev-btn" type="button">← Previous Chapter</button>
+          <button class="btn btn-sm" id="reader-next-btn" type="button">Next Chapter →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="library-toast" id="library-toast" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <span>THE MIDNIGHT LIBRARY · EVERY BOOK HOLDS A SECRET</span>
+    <div class="footer-right">
+      <span>Fictional Worlds · Midnight to Dawn</span>
+      <button class="secret-seal-btn secret-seal--footer" type="button" data-secret-seal="seal-footer" data-seal-hint="Tucked inside the Archivist's mark" aria-label="Inspect hidden timekeeper rune">⌁</button>
+    </div>
+  </footer>
+</body>
+</html>
